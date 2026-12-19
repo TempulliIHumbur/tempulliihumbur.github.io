@@ -1,0 +1,34 @@
+name: Publiko lojen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publiko:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Merr build-in WebGL nga repoja e projektit (dega gh-pages)
+        uses: actions/checkout@v4
+        with:
+          repository: libertagashi05/fshmn-ZhvillimiILojerave-grupi04
+          ref: gh-pages
+          path: loja
+          lfs: false
+      - name: Hiq .git
+        run: rm -rf loja/.git
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: loja
+      - id: deploy
+        uses: actions/deploy-pages@v4
